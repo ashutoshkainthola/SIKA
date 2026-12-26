@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIKA • Rock slope analysis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#142e39;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#0d3040;color:white;padding:17px 4%;display:flex;gap:16px;align-items:center}header b{font-size:25px;letter-spacing:2px}
+header span{color:#c9dedf;border-left:1px solid #45616b;padding-left:16px;font-size:14px}header small{margin-left:auto;color:#a9e8d8;text-align:right;font-size:12px}
+main{max-width:1480px;margin:auto;padding:22px 3.5% 36px;display:grid;grid-template-columns:minmax(320px,355px) minmax(0,1fr);gap:20px;align-items:start}
+section,aside{background:white;border:1px solid #d8e2e5;border-radius:12px;min-width:0;padding:18px;box-shadow:0 2px 6px #1b3e4904}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.7px}h2,summary{font-weight:650;font-size:16px}p,small,.sub{color:#506974;font-size:13px}p{margin:6px 0 11px}summary{cursor:pointer}details{padding:13px 0;border-bottom:1px solid #e1e9ea}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.grid label,label{font-weight:550;font-size:12px;color:#45616e}
+input,select,button,.btn{font:inherit;border:1px solid #c9d8dc;border-radius:6px;padding:8px;background:white;color:#193b48;min-width:0;max-width:100%}
+input,select{width:100%;font-size:14px;margin:3px 0 0;font-weight:450}input:focus,select:focus{outline:2px solid #32a598}button,.btn{cursor:pointer;font-size:13px;font-weight:600;display:inline-block;text-align:center;padding:8px 12px}
+button:hover,.btn:hover{border-color:#14837b;color:#01675f}button:disabled{opacity:.5;cursor:wait}.primary,.primary:hover{background:#006d65;color:white;border-color:#006d65}.primary{width:100%;margin:14px 0;font-size:15px;padding:11px}
+.jrow{display:grid;grid-template-columns:1.55fr 1fr 1fr .85fr 22px;gap:4px;align-items:center;margin:4px 0}.jrow input{padding:7px 4px;font-size:13px;appearance:textfield}.jrow button{padding:3px;border:0;color:#9b452f;font-size:18px}
+input::-webkit-inner-spin-button{appearance:none}#panel{display:grid;gap:15px;min-width:0}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.cards section{padding:15px}.cards strong{display:block;font-size:24px;font-weight:650;letter-spacing:-.4px;color:#095e60}.cards small{font-size:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:15px}.duo svg{width:100%;max-height:300px;display:block;margin:8px auto 4px}
+#results{display:grid;gap:15px;min-width:0}.scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin:9px 0}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid #dfe8eb}th{font-size:12px;background:#eff5f6;color:#45616e}td:first-child,th:first-child{text-align:left;font-weight:600}td.good{color:#006f64;font-weight:bold}
+#notes,#error{border-radius:8px;padding:11px 15px;background:#fff3e4;color:#844518;font-size:13px}#notes:empty,#error:empty{display:none}#error{background:#feeae7;color:#902719}
+#status{font-size:12px;font-weight:600;color:#00685f}.small{font-size:12px;color:#506974}#right{min-width:0}.tools{display:flex;gap:7px;flex-wrap:wrap}.tools>*{flex:1}
+[hidden]{display:none!important}footer{padding:0 5%;color:#4e6670;font-size:12px}
+@media(max-width:1030px){main{grid-template-columns:305px minmax(0,1fr);gap:12px;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.duo{grid-template-columns:1fr}.jrow input{font-size:12px}}
+@media(max-width:720px){main{display:block;padding:12px}header span{display:none}aside{margin-bottom:16px}input,select,.jrow input{font-size:16px}section,aside{padding:14px}h1{font-size:22px}}
+@media print{header,aside,button,.tools,footer{display:none!important}main{display:block;padding:0}section{break-inside:avoid}.duo{grid-template-columns:1fr 1fr}.scroll{overflow:visible}td,th{font-size:10px;padding:4px}.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><header><svg width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="#61d7c5" stroke-width="2.5"><path d="M1 30L17 5l6 9 6-8 10 24Z M8 30L21 11 M17 30L31 10 M26 30L35 18"/></svg><b>SIKA 7</b><span>Stress-Integrated Kinematic Analysis</span><small id="engine"></small></header>
+<main><aside><form id="setup"><div class="row"><h2>Cut inputs</h2><button type="button" id="reset">Reset</button></div>
+<label>Example or starting point<select id="preset"></select></label>
+<details open><summary>Face and rock mass</summary><div id="face" class="grid"></div></details>
+<details open><summary>Ambient stress</summary><label>Faulting regime<select id="regime"><option value="RF">Reverse</option><option value="SS">Strike-slip</option><option value="NF">Normal</option></select></label>
+<div id="stress" class="grid"></div><small>Use k = 0 for Sheorey. Positive values request a ratio subject to the regime bounds.</small>
+<button type="button" id="nf" hidden style="margin-top:9px">Use extensional limit</button></details>
+<details open><summary>Joint sets</summary><div class="jrow small"><span>Name</span><span>Dip °</span><span>Dir. °</span><span>JRC</span><span></span></div><div id="joints"></div>
+<button type="button" id="add">+ Add set</button></details>
+<details><summary>Strength and other settings</summary><div id="strength" class="grid"></div><small>Set E to 0 to estimate the regional modulus from GSI. Depth 0 uses twice the cut height. Joint sets share the rebound values and length scales. Enter dip direction clockwise from north.</small></details>
+<button id="run" class="primary">Run analysis</button>
+<div class="tools"><button type="button" id="save">Save inputs</button><label class="btn">Load inputs<input hidden id="load" type="file" accept=".json"></label></div>
+</form></aside>
+<div id="panel"><div class="row"><h1 id="title">Screening results</h1><span id="status" aria-live="polite"></span></div>
+<div id="error" role="alert"></div>
+<div id="results">
+<div id="cards" class="cards"></div>
+<div id="notes"></div>
+<div class="duo"><section><h2>Joint orientations</h2><div id="net"></div><small>Equal area, lower hemisphere. Teal curves show joint planes. Dots mark their poles. The dashed line is the cut face.</small></section>
+<section><h2>Planar geometry and shear</h2><div id="km"></div><small>Dashed lines mark K = 0.5 and M = 1. Only sets inside the strength interval appear here. Labels may overlap for similar sets.</small></section></div>
+<section><h2>Planar sliding and flexural toppling</h2><div id="planes" class="scroll"></div>
+<small>Planar and toppling columns show strict geometric candidates. K is a graded geometry score. M is ambient shear divided by estimated shear resistance. A dash means the strength model is outside its interval or the plane lacks effective compression.</small></section>
+<section><h2>Wedge intersections</h2><div id="wedges" class="scroll"></div>
+<small>Each candidate has separate ambient mobilisation values on its two planes. These values do not establish wedge equilibrium.</small></section>
+<section><h2>Stress and resistance</h2><div id="details" class="scroll"></div><div id="method" class="small"></div><details id="warnbox"><summary>Model notes</summary><div id="warnings"></div></details></section>
+<div class="tools"><button id="csv">Results CSV</button><button id="print">Print / PDF</button><button id="pack">Full Python report (.zip)</button></div>
+<p>Research screening only. Site stress, groundwater and release geometry require independent review. Use observed failure mechanisms to evaluate the results.</p>
+</div></div></main>
+<script>
+'use strict';
+const presets={"Himalayan cut":{"H_cut":15.0,"psi_f":70.0,"alpha_f":150.0,"beta":35.0,"gamma":25.0,"GSI":55.0,"E_override":0.0,"z_ref":0.0,"R":0.5,"alpha_H":20.0,"mu":0.85,"k_cap":3.5,"k_override":0.0,"phi_b":30.0,"r_wet":32.0,"R_dry":45.0,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"RF","sets":[{"name":"S1 foliation","dip":42.0,"dip_dir":158.0,"JRC":8.0},{"name":"J1","dip":75.0,"dip_dir":65.0,"JRC":8.0},{"name":"J2","dip":68.0,"dip_dir":250.0,"JRC":8.0}]},"BT01":{"H_cut":43.6,"psi_f":60,"alpha_f":160,"beta":45,"gamma":26.7,"GSI":60,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":65.0,"dip_dir":310.0,"JRC":5},{"name":"J2","dip":75.0,"dip_dir":200.0,"JRC":5},{"name":"J3","dip":60.0,"dip_dir":20.0,"JRC":5}]},"BT02":{"H_cut":13,"psi_f":85,"alpha_f":165,"beta":43,"gamma":26.7,"GSI":70,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":46.0,"dip_dir":330.0,"JRC":11},{"name":"J2","dip":75.0,"dip_dir":210.0,"JRC":7.5},{"name":"J3","dip":60.0,"dip_dir":105.0,"JRC":5}]},"BT03":{"H_cut":15.8,"psi_f":70,"alpha_f":190,"beta":55,"gamma":26.7,"GSI":80,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":25.0,"dip_dir":80.0,"JRC":11},{"name":"J2","dip":55.0,"dip_dir":325.0,"JRC":7.5},{"name":"J3","dip":50.0,"dip_dir":165.0,"JRC":17}]},"BT04":{"H_cut":24.7,"psi_f":80,"alpha_f":200,"beta":60,"gamma":26.7,"GSI":70,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":50.0,"dip_dir":200.0,"JRC":11},{"name":"J2","dip":55.0,"dip_dir":150.0,"JRC":9.5},{"name":"J3","dip":80.0,"dip_dir":150.0,"JRC":5}]},"BT05":{"H_cut":34,"psi_f":75,"alpha_f":210,"beta":60,"gamma":26.7,"GSI":80,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":60.0,"dip_dir":205.0,"JRC":7.5},{"name":"J2","dip":35.0,"dip_dir":40.0,"JRC":11},{"name":"J3","dip":70.0,"dip_dir":120.0,"JRC":7.5}]},"BT06":{"H_cut":24,"psi_f":75,"alpha_f":200,"beta":45,"gamma":26.7,"GSI":80,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":70.0,"dip_dir":130.0,"JRC":3},{"name":"J2","dip":33.0,"dip_dir":50.0,"JRC":3},{"name":"J3","dip":90.0,"dip_dir":130.0,"JRC":1}]},"BT07":{"H_cut":73.87,"psi_f":70,"alpha_f":190,"beta":40,"gamma":26.7,"GSI":60,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":25.0,"dip_dir":20.0,"JRC":1},{"name":"J2","dip":65.0,"dip_dir":200.0,"JRC":11},{"name":"J3","dip":70.0,"dip_dir":140.0,"JRC":3}]},"BT08":{"H_cut":14.87,"psi_f":75,"alpha_f":200,"beta":46,"gamma":26.7,"GSI":50,"E_override":0.0,"z_ref":0,"R":0.5,"alpha_H":154,"mu":0.85,"k_cap":3.5,"k_override":0,"phi_b":32.8,"r_wet":45,"R_dry":45,"L_n":0.5,"L_0":0.1,"soft":5.0,"u":0.0,"regime":"NF","sets":[{"name":"J1","dip":50.0,"dip_dir":250.0,"JRC":9.5},{"name":"J2","dip":50.0,"dip_dir":40.0,"JRC":5},{"name":"J3","dip":56.0,"dip_dir":60.0,"JRC":7.5}]}};
+const $=id=>document.getElementById(id), offline=location.protocol==='file:', D=Math.PI/180, d2r=x=>x*D, fmt=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):'—';
+const fields={
+face:[['H_cut','Cut height (m)',.01,5000],['gamma','Unit wt. (kN/m³)',.01,100],['psi_f','Face dip (°)',.01,90],['alpha_f','Face direction (°)',0,360],['beta','Hillside dip (°)',0,89.99],['GSI','GSI',.01,100]],
+stress:[['alpha_H','Max. axis (°)',0,360],['R','Stress partition R',0,1],['mu','Fault friction μ',.001,3],['k_override','k override',0,100]],
+strength:[['phi_b','Basic friction (°)',.01,89.99],['u','Pore pressure (MPa)',0,1000],['r_wet','Wet rebound',.01,100],['R_dry','Dry rebound',.01,100],['L_0','Reference length (m)',.001,1000],['L_n','Block length (m)',.001,1000],['soft','Smoothing (°)',0,45],['k_cap','Upper cap on k',.01,100],['E_override','E override (GPa)',0,500],['z_ref','Depth override (m)',0,5000]]};
+const keys=Object.values(fields).flat().map(x=>x[0]);
+for(const [id,items] of Object.entries(fields)) for(const [key,name,min,max] of items) $(id).insertAdjacentHTML('beforeend','<label>'+name+'<input id="'+key+'" type="number" step="any" required min="'+min+'" max="'+max+'"></label>');
+for(let name in presets)$('preset').add(new Option(name,name));
+$('engine').textContent=offline?'Offline • browser calculations':'Private workspace • Python';
+$('pack').hidden=offline;
+let last=null,seq=0;
+function invalidate(){seq++;last=null;$('status').textContent='Inputs changed • Run analysis';$('results').hidden=true;$('error').textContent='';$('run').disabled=false;$('nf').hidden=$('regime').value!=='NF'}
+function addRow(j){
+ if($('joints').children.length>=15)throw Error('Maximum 15 joint sets.');
+ let row=document.createElement('div');row.className='jrow';
+ for(let [key,min,max] of [['name'],['dip',0,90],['dip_dir',0,360],['JRC',0,20]]){
+  let el=document.createElement('input');el.required=true;el.dataset.key=key;el.setAttribute('aria-label',key);
+  if(key==='name')el.maxLength=25;else{el.type='number';el.min=min;el.max=max;el.step='any'}
+  el.value=j[key];row.append(el)}
+ let b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Remove set');b.onclick=()=>{if($('joints').children.length>1){row.remove();invalidate()}};row.append(b);$('joints').append(row)
+}
+function load(p){
+ if(!p||!['RF','NF','SS'].includes(p.regime)||!keys.every(k=>Number.isFinite(p[k]))||!Array.isArray(p.sets)||!p.sets.length||p.sets.length>15||!p.sets.every(j=>j&&typeof j.name==='string'&&['dip','dip_dir','JRC'].every(k=>Number.isFinite(j[k]))))throw Error('Use a JSON file saved from this app.')
+ for(let k of keys)$(k).value=p[k];$('regime').value=p.regime;$('joints').replaceChildren();p.sets.forEach(addRow);invalidate()
+}
+function read(){
+ const p=Object.fromEntries(keys.map(k=>[k,+$(k).value]));p.regime=$('regime').value;
+ p.sets=[...$('joints').children].map(r=>Object.fromEntries([...r.querySelectorAll('input')].map(el=>[el.dataset.key,el.type==='number'?+el.value:el.value.trim()])));
+ if(!p.sets.every(j=>/^[A-Za-z0-9][A-Za-z0-9 ._()/+\-]{0,24}$/.test(j.name))||new Set(p.sets.map(j=>j.name)).size!==p.sets.length)throw Error('Use unique short joint names starting with a letter or number.');
+ if(p.psi_f<=p.beta)throw Error('Cut face dip must exceed the hillside dip.');
+ if(p.phi_b-20+20*p.r_wet/p.R_dry<=0)throw Error('Residual angle is nonpositive. Check the basic angle and rebound values.');
+ return p
+}
+const delta=(a,b)=>Math.abs((a-b+540)%360-180),app=(f,a)=>a>=90?0:Math.atan(Math.tan(f*D)*Math.cos(a*D))/D;
+function bound(p){let q=(Math.sqrt(1+p.mu*p.mu)+p.mu)**2,r=p.R,ss=(1+q)/(2*(q*r+1-r));return p.regime==='RF'?[1,(q*(1+r)+1-r)/2]:p.regime==='NF'?[(r+(2-r)/q)/2,1]:[Math.min(1,ss),Math.max(1,ss)]}
+function angles(p,j){let a=delta(j.dip_dir,p.alpha_f),d=app(p.psi_f,a)-j.dip,b=p.psi_f-(90-j.dip+p.phi_b);
+ return {day:d,lat:20-a,inv:b,ilat:30-(180-a),planar:d>1e-9&&a<20&&j.dip>p.phi_b,topple:b>1e-9&&180-a<30}}
+function normal(j){let d=j.dip*D,t=j.dip_dir*D;return [Math.sin(d)*Math.sin(t),Math.sin(d)*Math.cos(t),Math.cos(d)]}
+function local(p){
+ const [lo,hi]=bound(p),cap=Math.min(hi,p.k_cap),z=p.z_ref||2*p.H_cut,Sv=p.gamma*z/1000,r=p.R;
+ if(cap<lo)throw Error('Upper cap is below the regime minimum.');
+ const E=p.E_override||100/(1+Math.exp((75-p.GSI)/11)),raw=p.k_override||.25+7*E*(.001+1/z),k=Math.max(lo,Math.min(cap,raw));
+ let SH=Sv,Sh=Sv;
+ if(k!==1){
+ if(p.regime==='NF'){Sh=Sv*(2*k-r)/(2-r);SH=2*k*Sv-Sh}
+ else if(p.regime==='RF'){SH=Sv*(2*k-1+r)/(1+r);Sh=Sv*(2*k*r+1-r)/(1+r)}
+ else if(Math.abs(1-2*r)>=1e-9){Sh=Sv*(1-2*k*r)/(1-2*r);SH=2*k*Sv-Sh}}
+ let ramp=x=>p.soft?1/(1+Math.exp(-x/p.soft)):Number(x>0);
+ const sets=p.sets.map(j=>{
+  const g=angles(p,j),K_planar=ramp(g.day)*ramp(g.lat),K_topple=ramp(g.inv)*ramp(g.ilat),d=j.dip*D,ang=(j.dip_dir-p.alpha_H)*D;
+  const a=(Math.sin(d)*Math.cos(ang))**2,b=(Math.sin(d)*Math.sin(ang))**2,c=Math.cos(d)**2;
+  const sn=(SH===Sh&&Sh===Sv?Sv:a*SH+b*Sh+c*Sv)-p.u,tau=Math.sqrt(a*b*(SH-Sh)**2+a*c*(SH-Sv)**2+b*c*(Sh-Sv)**2);
+  const jr=j.JRC*(p.L_n/p.L_0)**(-.02*j.JRC),jc=10**(.00088*p.gamma*p.R_dry+1.01)*(p.L_n/p.L_0)**(-.03*j.JRC);
+  const phi_mob=sn>0?Math.min(70,p.phi_b-20+20*p.r_wet/p.R_dry+jr*Math.log10(jc/sn)):null;
+  const valid=sn/jc>.01&&sn/jc<.30,M=sn>0?tau/(sn*Math.tan(phi_mob*D)):null;
+  return {name:j.name,sigma_n_eff:sn,tau,phi_mob,valid,M,K_planar,K_topple,SKI:M===null?null:100*K_planar*Math.min(M,3)/3}
+ });
+ const wedges=[];
+ for(let i=0;i<sets.length;i++)for(let j=i+1;j<sets.length;j++){
+  const [a,b,c]=normal(p.sets[i]),[d,e,f]=normal(p.sets[j]);let x=b*f-c*e,y=c*d-a*f,t=a*e-b*d;
+  let n=Math.hypot(x,y,t);if(n<1e-9)continue;if(t>0){x=-x;y=-y;t=-t}
+  let plunge=Math.asin(Math.min(1,-t/n))/D,trend=(Math.atan2(x,y)/D+360)%360,da=delta(trend,p.alpha_f),ml=app(p.psi_f,da)-plunge;
+  if(da<90-1e-9&&ml>1e-9&&plunge>p.phi_b)wedges.push({pair:sets[i].name+' x '+sets[j].name,plunge,trend,M_A:sets[i].M,M_B:sets[j].M,valid_A:sets[i].valid,valid_B:sets[j].valid,margin_daylight:ml,margin_friction:plunge-p.phi_b})
+ }
+ return {Sv,SH,Sh,k,k_raw:raw,k_lo_adm:lo,k_bound:cap,sets,wedges,warnings:['Offline mode uses the deterministic equations in JavaScript. The Python workspace adds simulation, sensitivity analysis and full plots.']}
+}
+function drawNet(p){
+ let co=(x,y)=>[165+122*x,144-122*y],path='',poles='';
+ for(let [i,j] of [{dip:p.psi_f,dip_dir:p.alpha_f},...p.sets].entries()){
+  let t=j.dip_dir*D,d=j.dip*D,pts=[];
+  for(let n=0;n<=180;n+=2){
+   let h=n*D,along=Math.sin(h)*Math.cos(d),side=Math.cos(h),z=Math.sin(h)*Math.sin(d),rad=Math.sqrt(1+z);
+   pts.push(co((along*Math.sin(t)+side*Math.cos(t))/rad,(along*Math.cos(t)-side*Math.sin(t))/rad).join(','))
+  }
+  path+='<polyline fill="none" stroke="'+(i?'#07877e':'#b34c2e')+'" stroke-width="'+(i?1.6:2.2)+'" '+(i?'':'stroke-dasharray="6 3"')+' points="'+pts.join(' ')+'"/>';
+  if(i){let rad=Math.sqrt(2)*Math.sin(d/2),[x,y]=co(-rad*Math.sin(t),-rad*Math.cos(t));poles+=dot(x,y,j.name)}
+ }
+ return '<svg viewBox="0 0 330 290" aria-label="Equal-area stereonet"><circle cx="165" cy="144" r="122" fill="#f6fafb" stroke="#809fa6"/><path d="M43 144H287M165 22V266" stroke="#c3d8dc"/><text x="165" y="15" text-anchor="middle">N</text><text x="298" y="149">E</text><text x="165" y="284" text-anchor="middle">S</text><text x="21" y="149">W</text>'+path+poles+'</svg>'
+}
+function dot(x,y,label){
+ return '<g><title>'+label+'</title><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#123a4b" stroke="#fff"/><text font-size="11" paint-order="stroke" stroke="white" stroke-width="3" fill="#123a4b" font-weight="600" x="'+(x+(x>215?-7:7))+'" y="'+(y-5)+'" text-anchor="'+(x>215?'end':'start')+'">'+label.slice(0,14)+'</text></g>'
+}
+function drawKM(r){
+ let valid=r.sets.filter(j=>j.valid),ymax=Math.max(1.2,...valid.map(j=>j.M*1.16)),yy=v=>248-v/ymax*220;
+ let a='<svg viewBox="0 0 330 290" aria-label="K versus M"><path d="M42 28V248H310" fill="none" stroke="#73919b"/><path d="M176 28V248M42 '+yy(1)+'H310" stroke="#b34c2e" stroke-dasharray="5 4"/><g fill="#395767" font-size="12"><text x="38" y="17">M</text><text x="173" y="284">K</text>';
+ for(let v of [0,.25,.5,.75,1])a+='<text text-anchor="middle" x="'+(42+v*268)+'" y="265">'+v+'</text>';
+ for(let v of [0,.5,1,ymax])a+='<text text-anchor="end" x="36" y="'+(yy(v)+4)+'">'+(+v.toFixed(2))+'</text>';
+ return a+'</g>'+valid.map(j=>dot(42+268*j.K_planar,yy(j.M),j.name)).join('')+(!valid.length?'<text x="176" y="160" font-size="13" text-anchor="middle">No eligible joints</text>':'')+'</svg>'
+}
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td'+(v==='Yes'?' class="good"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function render(p,r){
+ let notes=[];
+ if(Math.abs(r.k-r.k_raw)>1e-8)notes.push('The regime or numerical bounds changed k from '+fmt(r.k_raw)+' to '+fmt(r.k)+'.');
+ if(r.k===1)notes.push('The adopted tensor is isotropic. Zero shear here follows from the assumed stress state. It cannot rule out movement.');
+ if(p.regime==='SS'&&p.R===.5)notes.push('At R = 0.5 the strike-slip split is underdetermined. SIKA returns equal principal stresses.');
+ if(r.sets.some(j=>!j.valid))notes.push('Check joint strength applicability. Excluded estimates are marked with a dash.');
+ $('notes').textContent=notes.join(' ');
+ $('cards').innerHTML=[['Stress ratio k',r.k,'Mean horizontal / vertical'],['Vertical stress',r.Sv,'Sv  ·  MPa'],['Max. horizontal',r.SH,'SH  ·  MPa'],['Min. horizontal',r.Sh,'Sh  ·  MPa']].map(([name,value,lab])=>'<section>'+name+'<strong>'+fmt(value)+'</strong><small>'+lab+'</small></section>').join('');
+ $('net').innerHTML=drawNet(p);$('km').innerHTML=drawKM(r);
+ const yn=v=>v?'Yes':'No';
+ let rows=r.sets.map((j,i)=>{let g=angles(p,p.sets[i]);return [j.name,yn(g.planar),yn(g.topple),fmt(j.K_planar,4),j.valid?fmt(j.M):'—',j.valid?fmt(j.SKI,2):'—',j.valid?j.K_planar>=.5?(j.M>=1?'I':'II'):(j.M>=1?'III':'IV'):'—']});
+ let wh=['Plane pair','Plunge °','Trend °','Daylight margin °','Friction margin °','M_A','M_B'];
+ let wr=r.wedges.map(w=>[w.pair,fmt(w.plunge,1),fmt(w.trend,1),fmt(w.margin_daylight,1),fmt(w.margin_friction,1),w.valid_A?fmt(w.M_A):'—',w.valid_B?fmt(w.M_B):'—']);
+ let ph=['Joint','Planar','Toppling','K','M','SKI','Field'];
+ let dh=['Joint','Normal eff. (MPa)','Shear (MPa)','Friction °','Barton interval'];
+ let dr=r.sets.map(j=>[j.name,fmt(j.sigma_n_eff),fmt(j.tau),j.valid?fmt(j.phi_mob,2):'—',j.valid?'Inside':j.sigma_n_eff<=0?'No compression':'Outside']);
+ $('planes').innerHTML=table(ph,rows);$('wedges').innerHTML=wr.length?table(wh,wr):'<p>No intersection meets both geometric criteria.</p>';$('details').innerHTML=table(dh,dr);
+ $('method').textContent='Depth '+fmt(p.z_ref||2*p.H_cut,1)+' m  ·  '+p.regime+'  ·  '+(p.k_override?'User-specified k':'Sheorey')+'  ·  k bounds '+fmt(r.k_lo_adm)+' to '+fmt(r.k_bound)+'  ·  K smoothing '+p.soft+'°';
+ $('warnings').replaceChildren();for(let line of r.warnings){let a=document.createElement('p');a.textContent=line;$('warnings').append(a)}
+ $('title').textContent='Screening results';$('status').textContent=rows.filter(x=>x[1]==='Yes').length+' planar  ·  '+wr.length+' wedge  ·  '+rows.filter(x=>x[2]==='Yes').length+' toppling';
+ $('results').hidden=false;
+ last={p,r,rows:[['Engine',offline?'Offline JS':'SIKA 7 Python'],['k raw','k used','Sv MPa','SH MPa','Sh MPa'],[r.k_raw,r.k,r.Sv,r.SH,r.Sh],[],ph,...rows,[],wh,...wr,[],dh,...dr,[],['Model notes'],...notes.map(n=>[n])]}
+}
+async function ask(p,kind){let response=await fetch('/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});if(!response.ok)throw Error((await response.text()).slice(0,240));return kind==='analyse'?response.json():response.blob()}
+function fail(e){invalidate();$('error').textContent=e.message}
+async function run(){
+ invalidate();let id=seq;$('run').disabled=true;$('status').textContent='Calculating…';
+ try{if(!$('setup').reportValidity())throw Error('Check the highlighted input.');let p=read(),r=offline?local(p):await ask(p,'analyse');if(id===seq)render(p,r)}
+ catch(e){if(id===seq)fail(e)}finally{if(id===seq)$('run').disabled=false}
+}
+function download(b,name){let url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('setup').oninput=invalidate;
+$('setup').onsubmit=e=>{e.preventDefault();run().then(()=>{if(last&&innerWidth<721)$('panel').scrollIntoView({behavior:'smooth'})})};
+$('preset').onchange=$('reset').onclick=()=>{load(presets[$('preset').value]);run()};
+$('regime').onchange=invalidate;
+$('nf').onclick=()=>{try{let p=read();$('k_override').value=bound(p)[0];invalidate()}catch(e){fail(e)}};
+$('add').onclick=()=>{try{let n=1;while([...document.querySelectorAll('[data-key=name]')].some(x=>x.value==='J'+n))n++;addRow({name:'J'+n,dip:45,dip_dir:180,JRC:8});invalidate()}catch(e){$('error').textContent=e.message}};
+$('save').onclick=()=>{try{if($('setup').reportValidity())download(new Blob([JSON.stringify(read(),null,2)],{type:'application/json'}),'SIKA-inputs.json')}catch(e){fail(e)}};
+$('load').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>30000)throw Error('Project file too large.');load(JSON.parse(await f.text()));await run()}catch(e){fail(e)}finally{e.target.value=''}};
+$('csv').onclick=()=>{if(last)download(new Blob(['\ufeff'+last.rows.map(row=>row.map(t=>'"'+String(t).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}),'SIKA-results.csv')};
+$('print').onclick=()=>window.print();
+$('pack').onclick=async()=>{if(!last)return;let b=$('pack');b.disabled=true;b.textContent='Generating…';try{download(await ask(last.p,'export'),'SIKA-analysis.zip')}catch(e){$('error').textContent=e.message}finally{b.disabled=false;b.textContent='Full Python report (.zip)'}};
+$('reset').click();
+</script></body></html>
